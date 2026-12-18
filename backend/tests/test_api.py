@@ -298,10 +298,22 @@ def test_production_config_and_rate_limiter():
     prod = Settings(
         ENVIRONMENT="production",
         JWT_SECRET_KEY="a-very-strong-production-secret-key-over-32-chars",
-        CORS_ORIGINS="https://skillbridge.vercel.app",
+        CORS_ORIGINS="https://skillbridge.vercel.app/, 'http://localhost:3000/'",
     )
     assert prod.is_production is True
-    assert prod.cors_origin_list == ["https://skillbridge.vercel.app"]
+    assert prod.cors_origin_list == ["https://skillbridge.vercel.app", "http://localhost:3000"]
+
+    client = TestClient(app)
+    preflight = client.options(
+        "/api/auth/login",
+        headers={
+            "Origin": "https://skillbridge-omega-plum.vercel.app",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert preflight.status_code == 200
+    assert preflight.headers.get("access-control-allow-origin") == "https://skillbridge-omega-plum.vercel.app"
 
     limiter = SlidingWindowRateLimiter()
     limiter.check("1.2.3.4:/api/auth/login", limit=2)

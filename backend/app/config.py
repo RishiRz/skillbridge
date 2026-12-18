@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
     CORS_ORIGINS: str = "http://localhost:3000"
+    CORS_ORIGIN_REGEX: str = r"^https://skillbridge(-[a-z0-9-]+)?\.vercel\.app$"
 
     ENABLE_SPACY: bool = True
     SPACY_MODEL: str = "en_core_web_sm"
@@ -55,7 +56,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        return [
+            origin.strip().strip('"').strip("'").rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
     @property
     def max_upload_bytes(self) -> int:
