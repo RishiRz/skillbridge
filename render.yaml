@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: skillbridge-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.2
+      - key: ENVIRONMENT
+        value: production
+      - key: ENABLE_DOCS
+        value: "false"
+      - key: MONGODB_DB_NAME
+        value: skillbridge
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ENABLE_SPACY
+        value: "true"
+      - key: ENABLE_SENTENCE_TRANSFORMERS
+        value: "false"
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "5"
